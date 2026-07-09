@@ -1,13 +1,11 @@
-name: ScriptBlockPlus
-main: com.github.yuttyann.scriptblockplus.ScriptBlock
-version: 2.5.1
-description: ${project.description} | §a[Folia Compatible]§r - Full support for Folia regionized threading
+name: ${project.name}
+main: ${project.groupId}.scriptblockplus.ScriptBlock
+version: ${project.version}
+description: ${project.description}
 author: yuttyann44581
-website: https://github.com/chenasyd/ScriptBlockPlus 
+website: ${project.url}
 api-version: 1.13
-folia-supported: true
-loadbefore: [ScriptEntityPlus]
-softdepend: [Vault, ScriptBlock, DiscordSRV, PlaceholderAPI, MythicMobs]
+softdepend: [Vault, ScriptBlock, DiscordSRV, PlaceholderAPI]
 
 commands:
   scriptblockplus:
@@ -23,35 +21,9 @@ commands:
            /<command> <scriptkey> remove - Remove the script from the block.
            /<command> <scriptkey> view - View the script for the block.
            /<command> <scriptkey> nametag [tag] - Set a nametag for the block.
-           /<command> <scriptkey> redstone [repeat] [filter] [selector] - Set if the script works with Redstone.
            /<command> <scriptkey> run [player] <world> <x> <y> <z> - Execute the specified script.
            /<command> selector paste [pasteonair] [overwrite] - Paste the script into the selection.
            /<command> selector remove - Remove the script into the selection.
-  dungeonchest:
-    description: Dungeon Chest Management Commands
-    aliases: [dc, dchest]
-    usage: |
-           /<command> create <config-name> - Create a dungeon chest (looking at chest).
-           /<command> remove - Remove a dungeon chest (looking at chest).
-           /<command> list - List all active dungeon chests.
-           /<command> info - Show info about targeted chest.
-           /<command> reload - Reload configuration (admin).
-           /<command> refresh - Manually refresh targeted chest (admin).
-  mobspawn:
-    description: Dungeon Mob Spawn Point Management Commands
-    aliases: [ms]
-    usage: |
-           /<command> create <name> - Create a mob spawn point.
-           /<command> remove - Remove a mob spawn point.
-           /<command> addmob <type> [weight] [prob%] [name] - Add mob config.
-           /<command> removemob <index> - Remove mob config.
-           /<command> listmobs - List mob configs.
-           /<command> set <param> <value> - Set parameters.
-           /<command> list - List all spawn points.
-           /<command> info - Show spawn point info.
-           /<command> killmobs - Kill all spawned mobs.
-           /<command> reload - Reload configuration.
-           /<command> save - Save data.
 
 permissions:
   scriptblockplus.*:
@@ -85,6 +57,12 @@ permissions:
       scriptblockplus.tool.scriptviewer: true
       scriptblockplus.tool.scriptmanager: true
       scriptblockplus.tool.blockselector: true
+      scriptentityplus.tool.scriptconnection: true
+      scriptentityplus.*: true
+  scriptentityplus.*:
+    default: op
+    children:
+      scriptentityplus.tool.scriptconnection: true
   scriptblockplus.command.tool:
     default: false
   scriptblockplus.command.reload:
@@ -119,32 +97,5 @@ permissions:
     default: false
   scriptblockplus.tool.blockselector:
     default: false
-  scriptblockplus.dungeonchest.*:
-    default: op
-    children:
-      scriptblockplus.dungeonchest.create: true
-      scriptblockplus.dungeonchest.remove: true
-      scriptblockplus.dungeonchest.list: true
-      scriptblockplus.dungeonchest.info: true
-  scriptblockplus.dungeonchest.admin:
-    default: op
-  scriptblockplus.dungeonchest.create:
-    default: op
-  scriptblockplus.dungeonchest.remove:
-    default: op
-  scriptblockplus.dungeonchest.elite:
+  scriptentityplus.tool.scriptconnection:
     default: false
-  scriptblockplus.mobspawn.*:
-    default: op
-    children:
-      scriptblockplus.mobspawn.create: true
-      scriptblockplus.mobspawn.remove: true
-      scriptblockplus.mobspawn.list: true
-      scriptblockplus.mobspawn.info: true
-      scriptblockplus.mobspawn.admin: true
-  scriptblockplus.mobspawn.admin:
-    default: op
-  scriptblockplus.mobspawn.create:
-    default: op
-  scriptblockplus.mobspawn.remove:
-    default: op

@@ -39,34 +39,56 @@ public class Version implements Comparable<Version> {
         this.qualifier = isEmpty(qualifier) ? null : qualifier;
     }
 
-	@NotNull
-	public static Version of(@NotNull String version) {
-		if (isEmpty(version)) {
-			throw new IllegalArgumentException("Invalid Version: " + version);
-		}
-		
-		// ====== 新增：处理包含 .build. 等非标准格式的版本号 ======
-		// 如果版本号包含 ".build."，只取前半部分
-		// 例如: "2.build.72" -> "2"
-		if (version.contains(".build.")) {
-			version = version.substring(0, version.indexOf(".build."));
-		}
-		// 如果还有其他非标准格式，可以继续添加处理
-		// ====================================================
-		
-		var hyphen = version.indexOf('-');
-		var qualifier = "";
-		if (hyphen > 0) {
-			qualifier = version.substring(hyphen + 1);
-			version = version.substring(0, hyphen);
-		}
-		int dot1 = version.indexOf('.', 0), dot2 = version.indexOf('.', dot1 + 1);
-		if (dot1 < 0) {
-			throw new IllegalArgumentException("Invalid Version: " + version);
-		}
-		int part1 = parseInt(version, 0, dot1, 10), part2 = parseInt(version, dot1 + 1, dot2 < 0 ? version.length() : dot2, 10);
-		return of(part1, part2, dot2 >= 0 ? parseInt(version, dot2 + 1, version.length(), 10) : 0, qualifier);
-	}
+    @NotNull
+    public static Version of(@NotNull String version) {
+        if (isEmpty(version)) {
+            throw new IllegalArgumentException("Invalid Version: " + version);
+        }
+        var hyphen = version.indexOf('-');
+        var qualifier = "";
+        if (hyphen > 0) {
+            qualifier = version.substring(hyphen + 1);
+            version = version.substring(0, hyphen);
+        }
+        int length = version.length(), end = 0, dots = 0;
+        while (end < length) {
+            char c = version.charAt(end);
+            if (c >= '0' && c <= '9') {
+                end++;
+                continue;
+            }
+            if (c == '.' && dots < 2 && end + 1 < length) {
+                char next = version.charAt(end + 1);
+                if (next >= '0' && next <= '9') {
+                    dots++;
+                    end++;
+                    continue;
+                }
+            }
+            break;
+        }
+        version = version.substring(0, end);
+        int dot1 = version.indexOf('.', 0), dot2 = version.indexOf('.', dot1 + 1);
+        if (dot1 < 0) {
+            throw new IllegalArgumentException("Invalid Version: " + version);
+        }
+        int part3End = version.length();
+        if (dot2 >= 0) {
+            part3End = dot2 + 1;
+            while (part3End < version.length() && Character.isDigit(version.charAt(part3End))) {
+                part3End++;
+            }
+            if (part3End == dot2 + 1) {
+                throw new IllegalArgumentException("Invalid Version: " + version);
+            }
+            if (part3End < version.length()) {
+                var additionalQualifier = version.substring(part3End + (version.charAt(part3End) == '.' ? 1 : 0));
+                qualifier = isEmpty(qualifier) ? additionalQualifier : additionalQualifier + "-" + qualifier;
+            }
+        }
+        int part1 = parseInt(version, 0, dot1, 10), part2 = parseInt(version, dot1 + 1, dot2 < 0 ? version.length() : dot2, 10);
+        return of(part1, part2, dot2 >= 0 ? parseInt(version, dot2 + 1, part3End, 10) : 0, qualifier);
+    }
 
     @NotNull
     public static Version of(int major) {
