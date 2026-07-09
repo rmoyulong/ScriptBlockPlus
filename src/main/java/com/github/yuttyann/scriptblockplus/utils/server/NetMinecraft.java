@@ -300,8 +300,10 @@ public enum NetMinecraft implements SimpleReflection {
     WORLD_ENTITY_DECORATION(WORLD_ENTITY, "decoration"),
     /** {@code net.minecraft.world.entity.item} */
     WORLD_ENTITY_ITEM(WORLD_ENTITY, "item"),
-    /** {@code net.minecraft.world.entity.monster} */
-    WORLD_ENTITY_MONSTER(WORLD_ENTITY, "monster"),
+	/** {@code net.minecraft.world.entity.monster} */
+	WORLD_ENTITY_MONSTER(WORLD_ENTITY, "monster"),
+	/** {@code net.minecraft.world.entity.monster} - 用于 Paper 1.21.4+ */
+	WORLD_ENTITY_MONSTER_PAPER(WORLD_ENTITY, "monster"),
     /** {@code net.minecraft.world.entity.monster.breeze} */
     WORLD_ENTITY_MONSTER_BREEZE(WORLD_ENTITY_MONSTER, "breeze"),
     /** {@code net.minecraft.world.entity.monster.hoglin} */
