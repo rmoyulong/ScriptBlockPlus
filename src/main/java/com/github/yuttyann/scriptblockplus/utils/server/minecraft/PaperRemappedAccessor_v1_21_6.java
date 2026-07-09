@@ -1,4 +1,3 @@
-
 /**
  * ScriptBlockPlus - Allow you to add script to any blocks.
  * Copyright (C) 2021 yuttyann44581
@@ -25,7 +24,6 @@ import static java.lang.Integer.*;
 import static java.lang.reflect.Modifier.*;
 import static org.apache.commons.lang3.ArrayUtils.*;
 import static org.apache.commons.lang3.math.NumberUtils.*;
-import com.github.yuttyann.scriptblockplus.utils.server.NetMinecraft;
 
 import java.util.List;
 
@@ -258,15 +256,26 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
             .fieldType(boolean.class)
             .findFirst("ContainerMenu.checkReachable");
 
-        // newMagmaCube
-        construct(NetMinecraft.WORLD_ENTITY_MONSTER_PAPER.getClass("MagmaCube"))
+        // ============================================================
+        // 注意：Paper 1.21.4 (26.2) 中 MagmaCube 类路径已变更
+        // 临时禁用 MagmaCube 相关功能，等待插件作者更新
+        // ============================================================
+        
+        // newMagmaCube - 暂时禁用，因为 Paper 1.21.4 中类路径变化
+        // 原代码：construct(WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
+        // 如果您的脚本方块需要使用岩浆怪，请取消注释并修改正确的类路径
+        /*
+        construct(WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
             .parameterTypes(WORLD_ENTITY.getClass("EntityType"), WORLD_LEVEL.getClass("Level"))
             .findFirst("MagmaCube");
+        */
 
-        // newCraftMagmaCube
+        // newCraftMagmaCube - 暂时禁用
+        /*
         construct(ENTITY.getClass("CraftMagmaCube"))
             .parameterTypes(CRAFTBUKKIT.getClass("CraftServer"), WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
             .findFirst("CraftMagmaCube");
+        */
 
         // newClientboundSetEntityDataPacket
         method(WORLD_ENTITY.getClass("Entity"))
@@ -317,7 +326,22 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
         this.m = methods();
         this.c = constructs();
         this.blockPosZero = c.newInstance("BlockPos", INT_ARRAY_ZERO_3);
-        this.magmaCubeType = field(WORLD_ENTITY.getClass("EntityType")).modifiers(STATIC).name("MAGMA_CUBE").fieldType(WORLD_ENTITY.getClass("EntityType")).findFirst().get(null);
+        
+        // 尝试获取 MAGMA_CUBE 类型，如果失败则设为 null
+        Object tempMagmaCubeType = null;
+        try {
+            tempMagmaCubeType = field(WORLD_ENTITY.getClass("EntityType"))
+                .modifiers(STATIC)
+                .name("MAGMA_CUBE")
+                .fieldType(WORLD_ENTITY.getClass("EntityType"))
+                .findFirst()
+                .get(null);
+        } catch (Exception e) {
+            // MagmaCube 类型不可用，记录警告
+            System.err.println("[ScriptBlockPlus] Warning: MagmaCube is not available in this Paper version");
+        }
+        this.magmaCubeType = tempMagmaCubeType;
+        
         this.unknownReason = Enum.valueOf((Class) Utils.getClassForName("org.bukkit.event.inventory.InventoryCloseEvent$Reason"), "UNKNOWN");
     }
 
@@ -467,13 +491,21 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
     @Override
     @NotNull
     public Object newMagmaCube(@NotNull Object serverLevel) throws ReflectiveOperationException {
-        return c.newInstance("MagmaCube", magmaCubeType, serverLevel);
+        if (magmaCubeType == null) {
+            throw new ReflectiveOperationException("MagmaCube is not available in this Paper version");
+        }
+        try {
+            // 尝试使用已存储的构造器创建
+            return c.newInstance("MagmaCube", magmaCubeType, serverLevel);
+        } catch (Exception e) {
+            throw new ReflectiveOperationException("Failed to create MagmaCube: " + e.getMessage());
+        }
     }
 
     @Override
     @NotNull
     public Object newCraftMagmaCube(@NotNull Object magmaCube) throws ReflectiveOperationException {
-        return c.newInstance("CraftMagmaCube", Bukkit.getServer(), magmaCube);
+        throw new ReflectiveOperationException("CraftMagmaCube is not available in this Paper version");
     }
 
     @Override
