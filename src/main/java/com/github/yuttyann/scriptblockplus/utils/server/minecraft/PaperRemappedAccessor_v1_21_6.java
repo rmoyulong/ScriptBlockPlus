@@ -258,7 +258,7 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
             .findFirst("ContainerMenu.checkReachable");
 
         // newMagmaCube
-        construct(WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
+        construct(Utils.getClassForName("net.minecraft.world.entity.monster.MagmaCube"))
             .parameterTypes(WORLD_ENTITY.getClass("EntityType"), WORLD_LEVEL.getClass("Level"))
             .findFirst("MagmaCube");
 
