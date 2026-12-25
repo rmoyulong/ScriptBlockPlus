@@ -26,7 +26,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.lang.NonNull;
 
 /**
  * Corelate-Bukkit Minecraft
@@ -38,7 +37,7 @@ public final class Minecraft {
 
     private Minecraft() { }
 
-    public static void setAccessor(@NonNull NativeAccessor accessor) {
+    public static void setAccessor(@NotNull NativeAccessor accessor) {
         Minecraft.accessor = checkNotNull(accessor);
     }
 
@@ -155,17 +154,17 @@ public final class Minecraft {
         return accessor.newClientboundRemoveEntitiesPacket(entityIds);
     }
 
-    @NonNull
+    @NotNull
     public static Object newClientboundOpenScreenPacket(@NotNull Object containerMenu, @NotNull Object title) throws ReflectiveOperationException {
         return accessor.newClientboundOpenScreenPacket(containerMenu, title);
     }
 
-    @NonNull
+    @NotNull
     public static Object newClientboundOpenScreenPacket(@NotNull Integer containerId, @NotNull Object menuType, @NotNull Object title) throws ReflectiveOperationException {
         return accessor.newClientboundOpenScreenPacket(containerId, menuType, title);
     }
 
-    @NonNull
+    @NotNull
     public static Object newClientboundContainerClosePacket(@NotNull Integer containerId) throws ReflectiveOperationException {
         return accessor.newClientboundContainerClosePacket(containerId);
     }

@@ -34,7 +34,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.lang.NonNull;
 
 import com.github.yuttyann.scriptblockplus.utils.kyori.KyoriGson;
 import com.github.yuttyann.scriptblockplus.utils.kyori.KyoriLegacy;
@@ -492,13 +491,13 @@ final class SpigotAccessor_v1_21_6 implements NativeAccessor {
     }
 
     @Override
-    @NonNull
+    @NotNull
     public Object newClientboundOpenScreenPacket(@NotNull Integer containerId, @NotNull Object menuType, @NotNull Object title) throws ReflectiveOperationException {
         return c.newInstance("PacketPlayOutOpenWindow", containerId, menuType, title);
     }
 
     @Override
-    @NonNull
+    @NotNull
     public Object newClientboundContainerClosePacket(@NotNull Integer containerId) throws ReflectiveOperationException {
         return c.newInstance("PacketPlayOutCloseWindow", containerId);
     }

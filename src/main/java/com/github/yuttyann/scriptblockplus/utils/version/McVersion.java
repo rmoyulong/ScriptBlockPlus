@@ -28,6 +28,11 @@ import org.jetbrains.annotations.NotNull;
 public final class McVersion extends Version {
 
     /**
+     * Minecraft 26.4.x 系列
+     */
+    public static final McVersion V_26_4_1 = v(26, 4, 1), V_26_4 = v(26, 4);
+
+    /**
      * Minecraft 26.1.x 系列
      */
     public static final McVersion V_26_1_2 = v(26, 1, 2), V_26_1_1 = v(26, 1, 1), V_26_1 = v(26, 1);

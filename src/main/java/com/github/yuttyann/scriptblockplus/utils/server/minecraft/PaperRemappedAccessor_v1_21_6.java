@@ -18,6 +18,7 @@ package com.github.yuttyann.scriptblockplus.utils.server.minecraft;
 import static com.github.yuttyann.scriptblockplus.utils.reflect.Reflection.*;
 import static com.github.yuttyann.scriptblockplus.utils.server.CraftBukkit.*;
 import static com.github.yuttyann.scriptblockplus.utils.server.NetMinecraft.*;
+import static com.github.yuttyann.scriptblockplus.utils.version.McVersion.*;
 import static com.github.yuttyann.scriptblockplus.utils.server.minecraft.SpigotAccessor_v1_20_5.*;
 import static io.leangen.geantyref.TypeFactory.*;
 import static java.lang.Integer.*;
@@ -35,7 +36,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.lang.NonNull;
 
 import com.github.yuttyann.scriptblockplus.utils.Utils;
 import com.github.yuttyann.scriptblockplus.utils.kyori.KyoriGson;
@@ -196,18 +196,32 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
         construct(COMMANDS_ARGUMENTS.getClass("EntityArgument"))
             .parameterTypes(boolean.class, boolean.class)
             .findFirst("EntityArgument");
-        method(COMMANDS_ARGUMENTS.getClass("EntityArgument"))
+        // getEntities: 26.4.x 起 EntityArgument.parse 需要 ParseContext 参数
+        var entityArgumentParse = method(COMMANDS_ARGUMENTS.getClass("EntityArgument"))
             .modifiers(PUBLIC, -STATIC, -FINAL)
             .name("parse")
-            .returnType(COMMANDS_ARGUMENTS_SELECTOR.getClass("EntitySelector"))
-            .parameterTypes(StringReader.class)
-            .findFirst("EntityArgument.parse");
+            .returnType(COMMANDS_ARGUMENTS_SELECTOR.getClass("EntitySelector"));
+        if (V_26_4.isSupported()) {
+            entityArgumentParse.parameterTypes(StringReader.class, COMMANDS.getClass("ParseContext"))
+                .findFirst("EntityArgument.parse");
+        } else {
+            entityArgumentParse.parameterTypes(StringReader.class)
+                .findFirst("EntityArgument.parse");
+        }
         method(COMMAND.getClass("VanillaCommandWrapper"))
             .modifiers(STATIC)
             .name("getListener")
             .returnType(COMMANDS.getClass("CommandSourceStack"))
             .parameterTypes(CommandSender.class)
             .findFirst("VanillaCommandWrapper.getListener");
+        if (V_26_4.isSupported()) {
+            method(COMMANDS.getClass("ParseContext"))
+                .modifiers(PUBLIC, STATIC)
+                .name("of")
+                .returnType(COMMANDS.getClass("ParseContext"))
+                .parameterTypes(COMMANDS.getClass("CommandSourceStack"))
+                .findFirst("ParseContext.of");
+        }
         method(COMMANDS.getClass("CommandSourceStack"))
             .modifiers(PUBLIC, -STATIC, -FINAL)
             .name("withPosition")
@@ -256,26 +270,17 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
             .fieldType(boolean.class)
             .findFirst("ContainerMenu.checkReachable");
 
-        // ============================================================
-        // 注意：Paper 1.21.4 (26.2) 中 MagmaCube 类路径已变更
-        // 临时禁用 MagmaCube 相关功能，等待插件作者更新
-        // ============================================================
-        
-        // newMagmaCube - 暂时禁用，因为 Paper 1.21.4 中类路径变化
-        // 原代码：construct(WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
-        // 如果您的脚本方块需要使用岩浆怪，请取消注释并修改正确的类路径
-        /*
-        construct(WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
+        // newMagmaCube & newCraftMagmaCube
+        // Paper 26.4.x 中 MagmaCube 移至 net.minecraft.world.entity.monster.cubemob
+        var magmaCubeClass = V_26_4.isSupported()
+            ? WORLD_ENTITY_MONSTER.getClass("cubemob.MagmaCube")
+            : WORLD_ENTITY_MONSTER.getClass("MagmaCube");
+        construct(magmaCubeClass)
             .parameterTypes(WORLD_ENTITY.getClass("EntityType"), WORLD_LEVEL.getClass("Level"))
             .findFirst("MagmaCube");
-        */
-
-        // newCraftMagmaCube - 暂时禁用
-        /*
         construct(ENTITY.getClass("CraftMagmaCube"))
-            .parameterTypes(CRAFTBUKKIT.getClass("CraftServer"), WORLD_ENTITY_MONSTER.getClass("MagmaCube"))
+            .parameterTypes(CRAFTBUKKIT.getClass("CraftServer"), magmaCubeClass)
             .findFirst("CraftMagmaCube");
-        */
 
         // newClientboundSetEntityDataPacket
         method(WORLD_ENTITY.getClass("Entity"))
@@ -330,7 +335,10 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
         // 尝试获取 MAGMA_CUBE 类型，如果失败则设为 null
         Object tempMagmaCubeType = null;
         try {
-            tempMagmaCubeType = field(WORLD_ENTITY.getClass("EntityType"))
+            var entityTypeHolder = V_26_4.isSupported()
+                ? WORLD_ENTITY.getClass("EntityTypes")
+                : WORLD_ENTITY.getClass("EntityType");
+            tempMagmaCubeType = field(entityTypeHolder)
                 .modifiers(STATIC)
                 .name("MAGMA_CUBE")
                 .fieldType(WORLD_ENTITY.getClass("EntityType"))
@@ -461,8 +469,10 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
     @Override
     @NotNull
     public List<Entity> getEntities(@NotNull CommandSender sender, @NotNull Vector position, @NotNull String selector) throws ReflectiveOperationException {
-        var entitySelector = m.invoke("EntityArgument.parse", c.newInstance("EntityArgument", BOOL_ARRAY_FALSE_2), new StringReader(selector));
         var commandWrapper = m.invoke("CommandSourceStack.withPosition", m.invokeStatic("VanillaCommandWrapper.getListener", sender), newVec3(position.getX(), position.getY(), position.getZ()));
+        var entitySelector = V_26_4.isSupported()
+            ? m.invoke("EntityArgument.parse", c.newInstance("EntityArgument", BOOL_ARRAY_FALSE_2), new StringReader(selector), m.invokeStatic("ParseContext.of", commandWrapper))
+            : m.invoke("EntityArgument.parse", c.newInstance("EntityArgument", BOOL_ARRAY_FALSE_2), new StringReader(selector));
         var findEntities = (List<?>) m.invoke("EntitySelector.findEntities", entitySelector, commandWrapper);
         var newEntities = new ObjectArrayList<Entity>(findEntities.size());
         var toBukkit = m.first("Entity.getBukkitEntity");
@@ -505,7 +515,7 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
     @Override
     @NotNull
     public Object newCraftMagmaCube(@NotNull Object magmaCube) throws ReflectiveOperationException {
-        throw new ReflectiveOperationException("CraftMagmaCube is not available in this Paper version");
+        return c.newInstance("CraftMagmaCube", Bukkit.getServer(), magmaCube);
     }
 
     @Override
@@ -540,13 +550,13 @@ public class PaperRemappedAccessor_v1_21_6 implements NativeAccessor {
     }
 
     @Override
-    @NonNull
+    @NotNull
     public Object newClientboundOpenScreenPacket(@NotNull Integer containerId, @NotNull Object menuType, @NotNull Object title) throws ReflectiveOperationException {
         return c.newInstance("ClientboundOpenScreenPacket", containerId, menuType, title);
     }
 
     @Override
-    @NonNull
+    @NotNull
     public Object newClientboundContainerClosePacket(@NotNull Integer containerId) throws ReflectiveOperationException {
         return c.newInstance("ClientboundContainerClosePacket", containerId);
     }

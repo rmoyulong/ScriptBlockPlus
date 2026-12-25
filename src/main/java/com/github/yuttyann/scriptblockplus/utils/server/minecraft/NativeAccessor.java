@@ -26,7 +26,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.InventoryView;
 import org.bukkit.util.Vector;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.lang.NonNull;
 
 import com.github.yuttyann.scriptblockplus.utils.server.CraftBukkit;
 import com.github.yuttyann.scriptblockplus.utils.server.NetMinecraft;
@@ -136,12 +135,12 @@ public interface NativeAccessor {
     @NotNull
     Object newClientboundRemoveEntitiesPacket(int... entityIds) throws ReflectiveOperationException;
 
-    @NonNull
+    @NotNull
     Object newClientboundOpenScreenPacket(@NotNull Object containerMenu, @NotNull Object title) throws ReflectiveOperationException;
 
-    @NonNull
+    @NotNull
     Object newClientboundOpenScreenPacket(@NotNull Integer containerId, @NotNull Object menuType, @NotNull Object title) throws ReflectiveOperationException;
 
-    @NonNull
+    @NotNull
     Object newClientboundContainerClosePacket(@NotNull Integer containerId) throws ReflectiveOperationException;
 }
